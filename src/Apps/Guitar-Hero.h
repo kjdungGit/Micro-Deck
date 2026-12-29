@@ -11,18 +11,47 @@
 #include <stdlib.h>
 #include <string.h>
 
-static constexpr uint32_t GUITAR_HERO_FRAME_PERIOD_MS = 17;
-static constexpr uint32_t GUITAR_HERO_REPLAY_DELAY_MS = 2000;
-static constexpr uint32_t GUITAR_HERO_LANE_FLASH_MS = 120;
+#pragma region ---- Editable gameplay tuning ----
+// Note travel duration from the start of a rail to its hit line: fast, medium, slow.
 static constexpr uint32_t GUITAR_HERO_NOTE_TRAVEL_MS[] = {500, 800, 1200};
+// Absolute millisecond difference between a button press and the scheduled beat.
+static constexpr uint32_t GUITAR_HERO_PERFECT_MIN_MS = 0;
+static constexpr uint32_t GUITAR_HERO_PERFECT_MAX_MS = 10;
+static constexpr uint32_t GUITAR_HERO_GOOD_MIN_MS = GUITAR_HERO_PERFECT_MAX_MS + 1;
+static constexpr uint32_t GUITAR_HERO_GOOD_MAX_MS = 20;
+static constexpr uint32_t GUITAR_HERO_EARLY_MIN_MS = GUITAR_HERO_GOOD_MAX_MS + 1;
+static constexpr uint32_t GUITAR_HERO_EARLY_MAX_MS = 30;
+static constexpr uint32_t GUITAR_HERO_LATE_MIN_MS = GUITAR_HERO_GOOD_MAX_MS + 1;
+static constexpr uint32_t GUITAR_HERO_LATE_MAX_MS = 30;
+static constexpr uint32_t GUITAR_HERO_MISS_MIN_MS = GUITAR_HERO_LATE_MAX_MS + 1;
+static constexpr uint32_t GUITAR_HERO_MISS_MAX_MS = UINT32_MAX;
+#pragma endregion
+
+// ---- Screen regions and playfield layout (logical portrait coordinates) ----
 static constexpr int32_t GUITAR_HERO_SCREEN_WIDTH = 64;
 static constexpr int32_t GUITAR_HERO_SCREEN_HEIGHT = 128;
+// Rails run downward from the spawn region to the hit region.
 static constexpr int32_t GUITAR_HERO_LANE_START_Y = 38;
 static constexpr int32_t GUITAR_HERO_HIT_LINE_Y = 100;
+// Feedback text is shown in the bottom region, below the hit line.
 static constexpr int32_t GUITAR_HERO_FEEDBACK_Y = 120;
 static constexpr int32_t GUITAR_HERO_NOTE_SIZE = 4;
 static constexpr uint16_t GUITAR_HERO_VISIBLE_NOTES = 24;
-static constexpr int32_t GUITAR_HERO_MAX_JUDGEMENT_MS = 30;
+
+static_assert(GUITAR_HERO_PERFECT_MIN_MS == 0 &&
+                  GUITAR_HERO_PERFECT_MAX_MS < GUITAR_HERO_GOOD_MIN_MS &&
+                  GUITAR_HERO_GOOD_MAX_MS < GUITAR_HERO_EARLY_MIN_MS &&
+                  GUITAR_HERO_GOOD_MAX_MS < GUITAR_HERO_LATE_MIN_MS &&
+                  GUITAR_HERO_EARLY_MIN_MS <= GUITAR_HERO_EARLY_MAX_MS &&
+                  GUITAR_HERO_LATE_MIN_MS <= GUITAR_HERO_LATE_MAX_MS &&
+                  GUITAR_HERO_EARLY_MAX_MS < GUITAR_HERO_MISS_MIN_MS &&
+                  GUITAR_HERO_LATE_MAX_MS < GUITAR_HERO_MISS_MIN_MS,
+              "Guitar Hero judgment ranges must be ordered and non-overlapping");
+
+// ---- Internal runtime timing ----
+static constexpr uint32_t GUITAR_HERO_FRAME_PERIOD_MS = 17;
+static constexpr uint32_t GUITAR_HERO_REPLAY_DELAY_MS = 2000;
+static constexpr uint32_t GUITAR_HERO_LANE_FLASH_MS = 120;
 
 static lv_obj_t *guitarHeroScreen = nullptr;
 static lv_obj_t *guitarHeroTitleLabel = nullptr;
@@ -406,7 +435,7 @@ static void updateGuitarHeroFrame(lv_timer_t *)
         allJudged = false;
         const int32_t timeUntilBeat = static_cast<int32_t>(guitarHeroActiveBeats[i].time_ms) -
                                       static_cast<int32_t>(elapsedMs);
-        if (timeUntilBeat < -GUITAR_HERO_MAX_JUDGEMENT_MS)
+        if (timeUntilBeat < -static_cast<int32_t>(GUITAR_HERO_LATE_MAX_MS))
         {
             markGuitarHeroMiss(i);
             continue;
@@ -454,7 +483,7 @@ static void handleGuitarHeroLaneHit(uint8_t lane)
         return;
 
     const uint32_t elapsedMs = millis() - guitarHeroStartTimeMs;
-    int32_t closestDifference = GUITAR_HERO_MAX_JUDGEMENT_MS + 1;
+    int32_t closestDifference = static_cast<int32_t>(GUITAR_HERO_MISS_MIN_MS);
     int16_t closestBeat = -1;
 
     for (uint16_t i = 0; i < guitarHeroActiveBeatCount; ++i)
@@ -471,7 +500,10 @@ static void handleGuitarHeroLaneHit(uint8_t lane)
         }
     }
 
-    if (closestBeat < 0 || abs(closestDifference) > GUITAR_HERO_MAX_JUDGEMENT_MS)
+    const uint32_t absoluteDifference = static_cast<uint32_t>(abs(closestDifference));
+    if (closestBeat < 0 ||
+        (absoluteDifference >= GUITAR_HERO_MISS_MIN_MS &&
+         absoluteDifference <= GUITAR_HERO_MISS_MAX_MS))
     {
         guitarHeroStreak = 0;
         flashGuitarHeroLane(lane, 0);
@@ -482,30 +514,39 @@ static void handleGuitarHeroLaneHit(uint8_t lane)
 
     guitarHeroBeatJudgements[closestBeat] = 1;
     flashGuitarHeroLane(lane, 2);
-    if (closestDifference < -20)
+    if (closestDifference < 0 &&
+        absoluteDifference >= GUITAR_HERO_EARLY_MIN_MS &&
+        absoluteDifference <= GUITAR_HERO_EARLY_MAX_MS)
     {
         guitarHeroScore += 25;
         setGuitarHeroFeedback("EARLY");
     }
-    else if (closestDifference < -10)
+    else if (closestDifference > 0 &&
+             absoluteDifference >= GUITAR_HERO_LATE_MIN_MS &&
+             absoluteDifference <= GUITAR_HERO_LATE_MAX_MS)
+    {
+        guitarHeroScore += 25;
+        setGuitarHeroFeedback("LATE");
+    }
+    else if (absoluteDifference >= GUITAR_HERO_GOOD_MIN_MS &&
+             absoluteDifference <= GUITAR_HERO_GOOD_MAX_MS)
     {
         guitarHeroScore += 50;
         setGuitarHeroFeedback("GOOD");
     }
-    else if (closestDifference <= 10)
+    else if (absoluteDifference >= GUITAR_HERO_PERFECT_MIN_MS &&
+             absoluteDifference <= GUITAR_HERO_PERFECT_MAX_MS)
     {
         guitarHeroScore += 100;
         setGuitarHeroFeedback("PERFECT");
     }
-    else if (closestDifference <= 20)
-    {
-        guitarHeroScore += 50;
-        setGuitarHeroFeedback("GOOD");
-    }
     else
     {
-        guitarHeroScore += 25;
-        setGuitarHeroFeedback("LATE");
+        guitarHeroStreak = 0;
+        flashGuitarHeroLane(lane, 0);
+        setGuitarHeroFeedback("MISS");
+        updateGuitarHeroScore();
+        return;
     }
 
     ++guitarHeroStreak;
