@@ -78,13 +78,15 @@ messages, chart refresh, and routine setup chatter. All retained messages must o
   grows to one millisecond above each new valid high sample.
 - Confirm Wi-Fi duration formatting and reset behavior after disconnect.
 
-## Project overview reference
+## Cross-app mockup artifact
 
-`README.md` documents the full MicroDeck project and all registered
-apps; `STATE_FLOW.md` documents startup, app, worker, and sleep transitions.
-The Program overview explains that the initial framework layer was built by
-hand, then AI refined application flow, added the runtime, and refactored the
-architecture. Keep these project-level documents aligned when platform or app
-scope changes.
-
-The root Program.md overview is intentionally ignored by Git and remains a local document.
+- `MicroDeck_Design_Studio.html` is a static browser showcase using the
+  Homescreen, NetWatch, and Guitar Hero device photos as scaled-down mockups.
+- Its asset board renders embedded pixel previews from the LVGL I1 arrays for
+  MenuTree, Wi-Fi frames, power icons, and both wallpaper assets. Program-flow
+  diagrams cover framework dispatch, NetWatch sampling, Guitar Hero play, and
+  input/display updates.
+- Keep MenuTree and BlueStones previews within their tile bounds and show the
+  Wi-Fi sprite strip enlarged horizontally for legibility.
+- The HTML is an illustrative design reference; source app behavior and
+  hardware output remain authoritative.
