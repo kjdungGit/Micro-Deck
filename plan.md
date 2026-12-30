@@ -27,8 +27,8 @@ Wi-Fi details on page one and signal and latency histories on page two.
 
 ## Project and hardware context
 
-- Target: Seeed XIAO ESP32-C3, Arduino framework, 128x64 monochrome display,
-  LVGL 9.
+- Target: Seeed XIAO ESP32-C3, Arduino framework, SSD1309 128x64 monochrome
+  OLED, LVGL 9.
 - Apps are registered in `src/init.cpp`; lifecycle and controls are routed by
   `src/runtime.cpp` and the runtime UI message queue.
 - K1-K4 follow the existing app routing conventions. Page changes are logged
@@ -77,3 +77,15 @@ messages, chart refresh, and routine setup chatter. All retained messages must o
 - Check the latency chart remains visible at low values and the dynamic maximum
   grows to one millisecond above each new valid high sample.
 - Confirm Wi-Fi duration formatting and reset behavior after disconnect.
+
+## Project overview reference
+
+`Program.md` is formatted as a project-submission case study for an AI
+internship. It explains that the initial MicroDeck framework layer was built by
+hand, then AI refined application flow, added the runtime, and refactored the
+architecture. It also covers the ESP32-C3, DS3231 RTC, SSD1309 128x64
+monochrome OLED, four-button device profile, and the NetWatch and Guitar Hero
+AI-only application projects. Keep it aligned when the platform or app scope
+changes.
+
+The root Program.md overview is intentionally ignored by Git and remains a local document.
