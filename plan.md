@@ -81,11 +81,11 @@ messages, chart refresh, and routine setup chatter. All retained messages must o
 ## Project overview reference
 
 `Program.md` is formatted as a project-submission case study for an AI
-internship. It explains that the initial MicroDeck framework layer was built by
+internship. `README.md` documents the full MicroDeck project and all registered
+apps; `STATE_FLOW.md` documents startup, app, worker, and sleep transitions.
+The Program overview explains that the initial framework layer was built by
 hand, then AI refined application flow, added the runtime, and refactored the
-architecture. It also covers the ESP32-C3, DS3231 RTC, SSD1309 128x64
-monochrome OLED, four-button device profile, and the NetWatch and Guitar Hero
-AI-only application projects. Keep it aligned when the platform or app scope
-changes.
+architecture. Keep these project-level documents aligned when platform or app
+scope changes.
 
 The root Program.md overview is intentionally ignored by Git and remains a local document.
