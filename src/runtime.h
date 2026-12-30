@@ -36,6 +36,10 @@ enum class RuntimeUiMessageType : uint8_t
     NavigateTaskManager,
     /** Route wallpaper app button input to its UI. */
     WallpaperInput,
+    /** Refresh NetWatch snapshot on the runtime UI task. */
+    UpdateNetWatchUI,
+    /** Route NetWatch page controls to its UI. */
+    NetWatchInput,
     /** Transition the device into sleep mode. */
     EnterSleep
 };

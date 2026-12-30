@@ -29,3 +29,7 @@
 #ifndef APP_ID_WALLPAPER
 #define APP_ID_WALLPAPER APP_ID_DEFAULT
 #endif
+
+#ifndef APP_ID_NETWATCH
+#define APP_ID_NETWATCH 0x27
+#endif

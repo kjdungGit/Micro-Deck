@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <pgmspace.h>
-#include "Apps/Guitar-Hero-Songs.h"
+#include "Guitar-Hero-Songs.h"
 
 static const GuitarHeroBeat firstSongBeats[] PROGMEM = {
     {1000, 0}, {1250, 1}, {1500, 2}, {1750, 3},

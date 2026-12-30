@@ -4,9 +4,12 @@
 #include <freertos/semphr.h>
 
 #include "Apps/App.h"
-#include "Apps/Guitar-Hero.h"
-#include "Apps/Task-Manager.h"
-#include "Apps/Wallpaper.h"
+#include "Apps/Guitar-Hero/Guitar-Hero.h"
+#include "Apps/Task-Manager/Task-Manager.h"
+#include "Apps/Wallpaper/Wallpaper.h"
+#include "Apps/NetWatch/NetWatch.h"
+#include "Apps/NetWatch/NetWatchBackend.h"
+#include "Apps/NetWatch/NetWatchUI.h"
 #include "battery.h"
 #include "buttons.h"
 #include "clock.h"
@@ -126,6 +129,13 @@ void dispatchUiMessage(const RuntimeUiMessage &message)
             if (!activateWallpaperUI())
                 App::closeActiveApp();
         }
+        else if (message.value == APP_ID_NETWATCH)
+        {
+            if (!activateNetWatchUI())
+            {
+                App::closeActiveApp();
+            }
+        }
         else
         {
             Serial.printf("[Runtime] No UI registered for app id %u\n", message.value);
@@ -141,6 +151,10 @@ void dispatchUiMessage(const RuntimeUiMessage &message)
             restoreGuitarHeroUI();
         else if (message.value == APP_ID_WALLPAPER)
             restoreWallpaperUI();
+        else if (message.value == APP_ID_NETWATCH)
+        {
+            restoreNetWatchUI();
+        }
         break;
     case RuntimeUiMessageType::UpdatePowerSelection:
         setPowerSelectionUI(message.value);
@@ -153,6 +167,12 @@ void dispatchUiMessage(const RuntimeUiMessage &message)
         break;
     case RuntimeUiMessageType::WallpaperInput:
         processWallpaperUiInput(static_cast<int8_t>(message.value));
+        break;
+    case RuntimeUiMessageType::UpdateNetWatchUI:
+        updateNetWatchUI(netWatchBackendSnapshot());
+        break;
+    case RuntimeUiMessageType::NetWatchInput:
+        processNetWatchUiInput(static_cast<int8_t>(message.value));
         break;
     case RuntimeUiMessageType::EnterSleep:
     {
@@ -256,6 +276,8 @@ void appTask(void *)
             processTaskManagerInput(static_cast<int8_t>(message.value));
         else if (message.appId == targetAppId.load() && message.appId == APP_ID_WALLPAPER)
             processWallpaperInput(static_cast<int8_t>(message.value));
+        else if (message.appId == targetAppId.load() && message.appId == APP_ID_NETWATCH)
+            processNetWatchInput(static_cast<int8_t>(message.value));
     }
 }
 

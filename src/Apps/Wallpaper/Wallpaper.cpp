@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "App.h"
+#include "Apps/App.h"
 #include "Global.h"
 #include "battery.h"
 #include "buttons.h"

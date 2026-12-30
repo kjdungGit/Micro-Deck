@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetWatch UI Mockup</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #101010;
+      color: #f5f5f5;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background:
+        radial-gradient(ellipse at 50% 20%, #292929 0, transparent 55%),
+        #101010;
+    }
+
+    .layout {
+      width: min(900px, 100%);
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) minmax(260px, 360px);
+      gap: 42px;
+      align-items: center;
+    }
+
+    .intro h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .intro p {
+      max-width: 38ch;
+      color: #aaa;
+      line-height: 1.55;
+    }
+
+    .mock-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 7px 10px;
+      border: 1px solid #555;
+      border-radius: 4px;
+      color: #c7c7c7;
+      font-size: .75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .mock-tag::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ddd;
+      content: "";
+    }
+
+    .device {
+      padding: 22px;
+      border: 1px solid #555;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #353535, #1b1b1b 62%);
+      box-shadow: 0 24px 70px #000a, inset 0 1px #ffffff20;
+    }
+
+    .device-top {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 3px 13px;
+      color: #aaa;
+      font-size: .65rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .screen {
+      aspect-ratio: 2 / 1;
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 2px solid #777;
+      background: #000;
+      image-rendering: pixelated;
+      box-shadow: 0 0 20px #000;
+    }
+
+    .screen-frame {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 2 / 1;
+      border: 2px solid #777;
+      background: #000;
+      box-shadow: 0 0 20px #000;
+    }
+
+    .screen-frame::after {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        #0002 3px 4px
+      );
+      content: "";
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .screen-page {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 5.5% 5%;
+      font-size: clamp(7px, 1.45vw, 13px);
+      line-height: 1.25;
+    }
+
+    .screen-page.active { display: block; }
+
+    .screen-title {
+      height: 15%;
+      margin: 0 0 3%;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .ssid {
+      max-width: 76%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-area {
+      position: absolute;
+      top: 5%;
+      right: 5%;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .85em;
+    }
+
+    .bars {
+      display: flex;
+      align-items: end;
+      gap: 1px;
+      height: 14px;
+      width: 18px;
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    .bars i {
+      width: 3px;
+      border: 1px solid #fff;
+      border-bottom: 0;
+    }
+
+    .bars i:nth-child(1) { height: 3px; }
+    .bars i:nth-child(2) { height: 5px; }
+    .bars i:nth-child(3) { height: 8px; }
+    .bars i:nth-child(4) { height: 11px; }
+    .bars i:nth-child(5) { height: 14px; }
+    .bars i.on { background: #fff; }
+
+    @keyframes blink { 50% { opacity: .38; } }
+
+    .rule {
+      height: 1px;
+      margin: 3% 0;
+      background: #777;
+    }
+
+    .metric-label { color: #bdbdbd; }
+    .connected { font-weight: 700; }
+    .local-note { color: #bdbdbd; font-size: .78em; }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 22% 1fr;
+      gap: 3%;
+      align-items: center;
+      height: 26%;
+    }
+
+    .chart-label {
+      overflow: hidden;
+      color: #ddd;
+      font-size: .78em;
+      white-space: nowrap;
+    }
+
+    .chart {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chart line,
+    .chart polyline {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 1.4;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .chart .grid {
+      stroke: #555;
+      stroke-dasharray: 2 3;
+      stroke-width: .7;
+    }
+
+    .chart .point {
+      fill: #fff;
+      stroke: none;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
+
+    button {
+      min-width: 70px;
+      padding: 8px 12px;
+      border: 1px solid #555;
+      border-radius: 5px;
+      background: #222;
+      color: #ddd;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover, button[aria-pressed="true"] {
+      border-color: #eee;
+      background: #eee;
+      color: #111;
+    }
+
+    button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    .hardware-buttons {
+      display: flex;
+      justify-content: space-between;
+      color: #999;
+      font-size: .66rem;
+      letter-spacing: .08em;
+    }
+
+    .help {
+      min-height: 1.4em;
+      margin: 12px 0 0;
+      color: #888;
+      text-align: center;
+      font-size: .8rem;
+    }
+
+    @media (max-width: 650px) {
+      body { padding: 20px; }
+      .layout { grid-template-columns: 1fr; gap: 22px; }
+      .intro { text-align: center; }
+      .intro p { margin-inline: auto; }
+      .device { width: min(440px, 100%); margin: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="intro" aria-labelledby="heading">
+      <h1 id="heading">NetWatch</h1>
+      <p>A monochrome, two-page dashboard for the Micro-Deck. The first screen
+        summarizes Wi-Fi connection details; the second shows signal bars,
+        latency history, and the current Wi-Fi session duration.</p>
+      <span class="mock-tag">Interactive · 128 × 64 hard pixel · simulated data</span>
+    </section>
+
+    <section class="device" aria-label="NetWatch device preview">
+      <div class="device-top"><span>Micro-Deck</span><span>128 × 64</span></div>
+      <div class="screen-frame">
+        <canvas class="screen" id="screen" width="128" height="64"
+          aria-label="NetWatch 128 by 64 monochrome screen mockup"></canvas>
+      </div>
+      <nav class="controls" aria-label="Mockup pages">
+        <button type="button" id="info-button" aria-pressed="true">Info</button>
+        <button type="button" id="graph-button" aria-pressed="false">Graphs</button>
+      </nav>
+      <div class="hardware-buttons">
+        <span>K1 · toggle</span><span>K2 · previous</span><span>K3 · next</span><span>K4 · return</span>
+      </div>
+      <p class="help" id="page-help">Information page · use the buttons above or keyboard arrows.</p>
+    </section>
+  </main>
+  <script>
+    const canvas = document.querySelector("#screen");
+    const context = canvas.getContext("2d");
+    const infoButton = document.querySelector("#info-button");
+    const graphButton = document.querySelector("#graph-button");
+    const pageHelp = document.querySelector("#page-help");
+    let activePage = 0;
+    let flashOn = true;
+    let frameCount = 0;
+    let latencySampleSum = 0;
+    let highestLatencyMs = 0;
+    let latencyAxisMaximum = 1;
+    let latencyDisplayMs = 0;
+    const wifiStartedAt = performance.now();
+    const series = {
+      bars: Array.from({ length: 24 }, () => 4 + Math.random()),
+      latency: Array.from({ length: 24 }, () => 1)
+    };
+
+    const glyphs = {
+      " ": ["000", "000", "000", "000", "000"], A: ["010", "101", "111", "101", "101"],
+      B: ["110", "101", "110", "101", "110"], C: ["011", "100", "100", "100", "011"],
+      D: ["110", "101", "101", "101", "110"], E: ["111", "100", "110", "100", "111"],
+      F: ["111", "100", "110", "100", "100"], G: ["011", "100", "101", "101", "011"],
+      H: ["101", "101", "111", "101", "101"], I: ["111", "010", "010", "010", "111"],
+      J: ["001", "001", "001", "101", "010"], K: ["101", "101", "110", "101", "101"],
+      L: ["100", "100", "100", "100", "111"], M: ["101", "111", "111", "101", "101"],
+      N: ["101", "111", "111", "111", "101"], O: ["010", "101", "101", "101", "010"],
+      P: ["110", "101", "110", "100", "100"], Q: ["010", "101", "101", "111", "011"],
+      R: ["110", "101", "110", "101", "101"], S: ["011", "100", "010", "001", "110"],
+      T: ["111", "010", "010", "010", "010"], U: ["101", "101", "101", "101", "111"],
+      V: ["101", "101", "101", "101", "010"], W: ["101", "101", "111", "111", "101"],
+      X: ["101", "101", "010", "101", "101"], Y: ["101", "101", "010", "010", "010"],
+      Z: ["111", "001", "010", "100", "111"], "0": ["111", "101", "101", "101", "111"],
+      "1": ["010", "110", "010", "010", "111"], "2": ["110", "001", "010", "100", "111"],
+      "3": ["110", "001", "010", "001", "110"], "4": ["101", "101", "111", "001", "001"],
+      "5": ["111", "100", "110", "001", "110"], "6": ["011", "100", "110", "101", "010"],
+      "7": ["111", "001", "010", "010", "010"], "8": ["010", "101", "010", "101", "010"],
+      "9": ["010", "101", "011", "001", "110"], ".": ["000", "000", "000", "000", "010"],
+      ":": ["000", "010", "000", "010", "000"], "-": ["000", "000", "111", "000", "000"],
+      "/": ["001", "001", "010", "100", "100"], "_": ["000", "000", "000", "000", "111"]
+    };
+
+    function text(value, x, y) {
+      context.fillStyle = "#fff";
+      let cursor = x;
+      for (const character of value.toUpperCase()) {
+        const bitmap = glyphs[character] || glyphs[" "];
+        for (let row = 0; row < 5; row++) {
+          for (let column = 0; column < 3; column++) {
+            if (bitmap[row][column] === "1") context.fillRect(cursor + column, y + row, 1, 1);
+          }
+        }
+        cursor += 4;
+      }
+    }
+
+    function line(values, x, y, width, height, maximum, lineWidth = 1) {
+      context.strokeStyle = "#fff";
+      context.lineWidth = lineWidth;
+      context.beginPath();
+      values.forEach((value, index) => {
+        const px = Math.round(x + index * width / (values.length - 1));
+        const py = Math.round(y + height - Math.min(value / maximum, 1) * height);
+        if (index === 0) context.moveTo(px + .5, py + .5);
+        else context.lineTo(px + .5, py + .5);
+      });
+      context.stroke();
+    }
+
+    function drawInfo() {
+      text("NETWATCH 1/2", 4, 4);
+      if (flashOn) {
+        for (let bar = 0; bar < 5; bar++) {
+          context.fillRect(107 + bar * 2, 12 - (bar + 1) * 2, 1, (bar + 1) * 2);
+        }
+      }
+      text("802.11N", 78, 4);
+      text("SSID", 4, 17);
+      text("HOME-NETWORK", 27, 17);
+      text("LOCAL_IP", 4, 27);
+      text("192.168.1.42", 40, 27);
+      context.fillRect(4, 36, 120, 1);
+      text("WIFI CONNECTED", 4, 40);
+      text("LATENCY 1MS", 4, 49);
+      text("LOCAL STACK ONLY", 4, 58);
+    }
+
+    function drawGraph() {
+      text("LIVE GRAPH 2/2", 4, 4);
+      text("BARS", 4, 15);
+      text("LATENCY", 4, 27);
+      text(`${latencyDisplayMs}MS`, 100, 27);
+      context.fillStyle = "#888";
+      context.fillRect(35, 22, 89, 1);
+      context.fillRect(35, 37, 89, 1);
+      line(series.bars, 36, 8, 87, 13, 5);
+      line(series.latency, 36, 23, 87, 13, latencyAxisMaximum, 2);
+      const elapsedCentiseconds = Math.floor((performance.now() - wifiStartedAt) / 10);
+      const hours = Math.floor(elapsedCentiseconds / 360000);
+      const minutes = Math.floor(elapsedCentiseconds / 6000) % 60;
+      const seconds = Math.floor(elapsedCentiseconds / 100) % 60;
+      const centiseconds = elapsedCentiseconds % 100;
+      text(`WIFI ${String(hours).padStart(2, "0")}-${String(minutes).padStart(2, "0")}-${String(seconds).padStart(2, "0")}-${String(centiseconds).padStart(2, "0")}`, 4, 53);
+    }
+
+    function render() {
+      context.imageSmoothingEnabled = false;
+      context.fillStyle = "#000";
+      context.fillRect(0, 0, 128, 64);
+      if (activePage === 0) drawInfo();
+      else drawGraph();
+    }
+
+    function setPage(page) {
+      activePage = page === 0 ? 0 : 1;
+      infoButton.setAttribute("aria-pressed", String(activePage === 0));
+      graphButton.setAttribute("aria-pressed", String(activePage === 1));
+      pageHelp.textContent = activePage === 0
+        ? "Information page · use the buttons above or keyboard arrows."
+        : "Graph page: bars update at 20 Hz; latency line and value refresh every 5 frames.";
+      render();
+    }
+
+    infoButton.addEventListener("click", () => setPage(0));
+    graphButton.addEventListener("click", () => setPage(1));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") setPage(1);
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") setPage(0);
+      if (event.key === " " || event.key === "Enter") {
+        if (event.target === document.body) setPage(activePage === 0 ? 1 : 0);
+      }
+    });
+
+    render();
+    setInterval(() => {
+      flashOn = !flashOn;
+      if (activePage === 0) render();
+    }, 500);
+    setInterval(() => {
+      series.bars.push(2 + Math.random() * 3);
+      const sampleLatencyMs = Math.round(Math.random() * 8);
+      highestLatencyMs = Math.max(highestLatencyMs, Math.max(1, sampleLatencyMs));
+      latencySampleSum += sampleLatencyMs;
+      frameCount++;
+      if (frameCount % 5 === 0) {
+        latencyDisplayMs = Math.round(latencySampleSum / 5);
+        latencyAxisMaximum = Math.max(1, highestLatencyMs + 1);
+        latencySampleSum = 0;
+        series.latency.push(Math.max(1, latencyDisplayMs));
+        series.latency.shift();
+      }
+      series.bars.shift();
+      if (activePage === 1) render();
+    }, 50);
+  </script>
+</body>
+</html>

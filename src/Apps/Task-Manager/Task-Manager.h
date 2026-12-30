@@ -4,7 +4,7 @@
 #include "buttons.h"
 #include "Components/mainMenu/screenMainMenu.h"
 #include "Image_Assets/Power/Power_Return.h"
-#include "App.h"
+#include "Apps/App.h"
 #include "battery.h"
 #include "nvs.h"
 #include <RTClib.h>

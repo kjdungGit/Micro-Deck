@@ -7,7 +7,7 @@
 #include "Image_Assets/Power/Power_Sleep.h"
 #include "Image_Assets/Power/Power_Shut.h"
 #include "Image_Assets/Power/Power_Return.h"
-#include "App.h"
+#include "Apps/App.h"
 
 enum class PowerMenuDirections
 {

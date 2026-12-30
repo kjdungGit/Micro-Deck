@@ -1,7 +1,8 @@
 #include "init.h"
 #include "sleep.h"
 #include "Apps/App.h"
-#include "Apps/Power.h"
+#include "Apps/Power/Power.h"
+#include "Apps/NetWatch/NetWatch.h"
 #include "buttons.h"
 #include "clock.h"
 #include "display.h"
@@ -165,6 +166,7 @@ void setupApps()
     App::createApp_Object(APP_ID_TSKMNGR, "Task Manager", Utility, REFRESH_MEDIUM);
     App::createApp_Object(APP_ID_GUITAR_HERO, "Guitar Hero", Game, REFRESH_FAST);
     App::createApp_Object(APP_ID_WALLPAPER, "Wallpaper", Service, REFRESH_FAST);
+    App::createApp_Object(APP_ID_NETWATCH, "NetWatch", Utility, REFRESH_MEDIUM);
 
     Serial.printf("\tApps initialized {%d}:\n", App::AppCount);
     for (byte app : App::ID_List)

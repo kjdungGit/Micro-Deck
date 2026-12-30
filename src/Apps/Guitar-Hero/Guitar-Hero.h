@@ -5,7 +5,7 @@
 #include "buttons.h"
 #include "Components/mainMenu/screenMainMenu.h"
 #include "Apps/App.h"
-#include "Apps/Guitar-Hero-Songs.h"
+#include "Guitar-Hero-Songs.h"
 
 #include <pgmspace.h>
 #include <stdlib.h>
