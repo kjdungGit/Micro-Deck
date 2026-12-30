@@ -80,8 +80,7 @@ messages, chart refresh, and routine setup chatter. All retained messages must o
 
 ## Project overview reference
 
-`Program.md` is formatted as a project-submission case study for an AI
-internship. `README.md` documents the full MicroDeck project and all registered
+`README.md` documents the full MicroDeck project and all registered
 apps; `STATE_FLOW.md` documents startup, app, worker, and sleep transitions.
 The Program overview explains that the initial framework layer was built by
 hand, then AI refined application flow, added the runtime, and refactored the
